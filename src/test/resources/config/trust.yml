@@ -1,0 +1,36 @@
+# Example 1: professional credential. Lifecycle, rule, fields and lists.
+flow:
+  initial: PENDING
+  states:
+    PENDING: {labels: {en: Pending}}
+    VERIFIED: {labels: {en: Verified}}
+    SUSPENDED: {}
+    REVOKED: {terminal: true}
+  transitions:
+    - event: VERIFY
+      from: [PENDING]
+      to: VERIFIED
+      roles: [MEDICAL_COUNCIL]
+      otherPerson: true
+      when:
+        all:
+          - {field: credential.type, op: IN, value: [MEDICAL_LICENSE, NURSING_LICENSE]}
+          - {field: credential.expired, value: false}
+      whenMessage: The credential must be a licence in force
+      effects: [ISSUE_NPI]
+    - {event: SUSPEND, from: [VERIFIED], to: SUSPENDED, roles: [MEDICAL_COUNCIL], reasonRequired: true}
+    - {event: RESTORE, from: [SUSPENDED], to: VERIFIED, roles: [MEDICAL_COUNCIL], reasonRequired: true}
+    - {event: REVOKE, from: [PENDING, VERIFIED, SUSPENDED], to: REVOKED, roles: [MEDICAL_COUNCIL], reasonRequired: true}
+catalog:
+  vocabularies:
+    occupation:
+      "2211": {system: ISCO-08, labels: {en: Generalist medical practitioner}}
+      "2212": {system: ISCO-08, labels: {en: Specialist medical practitioner}}
+      "9998": {system: ISCO-08, enabled: false}
+  attributes:
+    CREDENTIAL:
+      occupation: {type: CODE, vocabulary: occupation, required: true, labels: {en: Occupation}, description: {en: ISCO-08 category}}
+      languages: {type: TEXT, multiple: true, pattern: "[a-z]{2,3}"}
+      weeklyHours: {type: INTEGER, min: 1, max: 80, unit: h, defaultValue: 40}
+      councilNote: {type: TEXT, maxLength: 200, visibleTo: [MEDICAL_COUNCIL]}
+minimumLevel: 2

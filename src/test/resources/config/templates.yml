@@ -1,0 +1,29 @@
+# Example 2: a message with a national variant, a document and an export.
+templates:
+  licence-expiring:
+    fallback: en
+    texts:
+      en: {title: "Licence {{number}}", body: "Hello {{name}}, your licence expires on {{date}}."}
+      en-KE: {title: "Licence {{number}}", body: "Hello {{name}}, your KMPDC licence expires on {{date}}."}
+    variables:
+      name: {required: true, personal: true}
+      number: {required: true}
+      date: {type: DATE, required: true}
+    example: {name: Awa, number: L-1, date: "2027-01-31"}
+  certificate:
+    format: HTML
+    fallback: en
+    texts:
+      en: {title: Certificate, body: "<p>{{name}}</p>"}
+    variables:
+      name: {required: true}
+    example: {name: Awa}
+  directory-line:
+    format: CSV
+    fallback: en
+    texts:
+      en: {body: "{{npi}};{{name}}"}
+    variables:
+      npi: {required: true}
+      name: {required: true}
+    example: {npi: NPI-1, name: Awa}

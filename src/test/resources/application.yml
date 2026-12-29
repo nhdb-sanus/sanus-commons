@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: sample-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:1/jwks
+sanus:
+  commons:
+    environment: test
+    country: CM
+    # Tests trigger the jobs themselves.
+    config: {admin-roles: PLATFORM_ADMIN, tenant-roles: TENANT_ADMIN, refresh: 1h}
+    outbox: {poll: 1h}

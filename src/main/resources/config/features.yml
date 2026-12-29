@@ -1,0 +1,2 @@
+# Features to roll out gradually. A service may ship its own config/features.yml.
+flags: {}
