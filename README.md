@@ -14,6 +14,8 @@ Shared library of the SANUS microservices: what used to be copied into every rep
 | Events | `Outbox` | Stored with the change, in order by key |
 | Repeated request | `Idempotency` | Runs once, same answer |
 | Caller, errors | `JwtActors`, `ProblemHandler` | Keycloak claims, RFC 9457 |
+| Signature, pseudonym | `Signer` | ES256 and keyed hash, by OpenBao or by a local key for development |
+| Call to another service | `ServiceAccount` | Token of the service, refusals translated |
 
 ## Use
 
@@ -21,7 +23,7 @@ Shared library of the SANUS microservices: what used to be copied into every rep
 <dependency>
     <groupId>com.i4u.synthi_ai.sanus</groupId>
     <artifactId>sanus-commons</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -74,6 +76,9 @@ The result compiles and passes its tests. Existing files are never overwritten.
 | `sanus.commons.config.refresh` | `10s` | Delay before seeing a version published by another instance |
 | `sanus.commons.outbox.poll`, `batch`, `retention` | `1s`, `200`, `7d` | Sending and retention |
 | `sanus.commons.idempotency.retention` | `30d` | Beyond it, a repeat is a new request |
+| `sanus.commons.signing.mode` | none | `VAULT` or `LOCAL`. Without it, no `Signer` |
+| `sanus.commons.signing.keys`, `pseudonym-key`, `vault.*` | | Names of the keys in the vault, and how to reach it |
+| `sanus.commons.service-account.token-uri`, `client-id`, `client-secret` | none | Without the first one, no `ServiceAccount` |
 
 Metrics: `sanus.outbox.pending` and `sanus.outbox.oldest.seconds`. Alert on the second one.
 

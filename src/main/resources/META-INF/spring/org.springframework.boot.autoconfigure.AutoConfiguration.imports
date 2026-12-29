@@ -1,2 +1,3 @@
 com.i4u.synthi_ai.sanus.commons.autoconfigure.CommonsWebAutoConfiguration
 com.i4u.synthi_ai.sanus.commons.autoconfigure.CommonsDataAutoConfiguration
+com.i4u.synthi_ai.sanus.commons.autoconfigure.CommonsClientAutoConfiguration
