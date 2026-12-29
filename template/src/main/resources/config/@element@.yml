@@ -1,0 +1,21 @@
+# Shipped rules. To change them without a restart: POST /api/v1/configurations/@element@/versions.
+readers: [PLATFORM_ADMIN, AUDITOR]
+writers: [ORG_ADMIN]
+purgeYears: 10
+flow:
+  initial: DRAFT
+  states:
+    DRAFT: {labels: {en: Draft}}
+    ACTIVE: {labels: {en: Active}}
+    SUSPENDED: {labels: {en: Suspended}}
+    CLOSED: {terminal: true, labels: {en: Closed}}
+  transitions:
+    - {event: ACTIVATE, from: [DRAFT], to: ACTIVE, roles: [PLATFORM_ADMIN], otherPerson: true}
+    - {event: SUSPEND, from: [ACTIVE], to: SUSPENDED, roles: [PLATFORM_ADMIN], reasonRequired: true}
+    - {event: RESTORE, from: [SUSPENDED], to: ACTIVE, roles: [PLATFORM_ADMIN], reasonRequired: true}
+    - {event: CLOSE, from: [DRAFT, ACTIVE, SUSPENDED], to: CLOSED, roles: [PLATFORM_ADMIN, ORG_ADMIN], reasonRequired: true}
+catalog:
+  vocabularies: {}
+  attributes:
+    @ELEMENT@:
+      description: {type: TEXT, maxLength: 1000, labels: {en: Description}}
