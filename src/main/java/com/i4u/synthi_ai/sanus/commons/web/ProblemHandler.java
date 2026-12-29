@@ -4,9 +4,11 @@ import com.i4u.synthi_ai.sanus.commons.error.PlatformException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -47,6 +49,13 @@ public class ProblemHandler extends ResponseEntityExceptionHandler {
     ProblemDetail contradicts(DataIntegrityViolationException e) {
         logger.warn("Database constraint violated", e);
         return problem(HttpStatus.CONFLICT, "CONFLICT", "Conflicts with data already recorded");
+    }
+
+    /** The database is down or saturated: the caller may retry, nothing was changed. */
+    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+    ProblemDetail unavailable(Exception e) {
+        logger.warn("Database unavailable: " + e.getMessage());
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE", "Temporarily unavailable: retry later");
     }
 
     private ProblemDetail problem(HttpStatus status, String code, String detail) {

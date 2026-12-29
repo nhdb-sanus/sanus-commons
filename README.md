@@ -23,7 +23,7 @@ Shared library of the SANUS microservices: what used to be copied into every rep
 <dependency>
     <groupId>com.i4u.synthi_ai.sanus</groupId>
     <artifactId>sanus-commons</artifactId>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
 </dependency>
 ```
 
